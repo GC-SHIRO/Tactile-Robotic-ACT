@@ -52,7 +52,6 @@ lerobot-train \
   --log_freq="$LOG_FREQ" \
   --num_workers="$WORKERS" \
   --env_eval_freq=0 \
-  --wandb.enable=false \
   --job_name="$RUN" \
   --output_dir="$OUT" 2>&1 | tee "$OUT.log"
 mv "$OUT.log" "$OUT/train.log"
