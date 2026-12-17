@@ -1,6 +1,7 @@
 {
   "steps": 40000,
   "final_train_loss_mean_last_20": 0.044300000000000006,
+  "final_train_l1_mean_last_20": 0.043750000000000004,
   "eval_loss": {
     "1000": 0.2888,
     "2000": 0.2785,

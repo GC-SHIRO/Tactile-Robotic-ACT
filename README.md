@@ -7,7 +7,46 @@
 
 ## 结果一览
 
-__RESULTS__
+所有数字都来自仿真。验证集是 UMI 第 34–43 集，训练时从没见过；每集的起点和墨迹位置都取自该集。
+
+| 指标 | 结果 |
+|---|---|
+| 裁切后的 UMI 数据集 | 43 集 / 6215 帧，保留 207 s / 570 s（`~/data/kinova_umi/lerobot/umi_wipe_only`） |
+| 仿真训练数据集 | 108 集 / 39 009 帧（`~/data/kinova_umi/lerobot/sim_wipe_kinova`） |
+| 单集专家回放（UMI 第 9 集，放慢 3.2 倍） | 擦掉 100%，板擦没掉，机器人本体未碰板，TCP 跟踪误差 p95 5.3 mm |
+| ACT 训练 | 40k 步，batch 32，约 1 h 55 min（RTX 4080 Laptop）；训练 L1 0.043；held-out L1 约 0.27，最低 0.262（13k 步） |
+| **ACT 闭环，验证集 10 集** | 平均擦掉 **85.5%**；8/10 集擦掉 ≥ 80%；9/10 集板擦没掉 |
+| 去掉专家本身也失败的第 41 集（9 集） | 平均擦掉 **93.6%**，同样起点的专家回放为 99.4% |
+| 只把墨迹平移 ±10 cm（起点不变） | +10 cm 擦掉 89%，−10 cm 擦掉 61% |
+
+<p align="center"><img src="docs/figures/training_curves.png" width="900"></p>
+
+**训练曲线怎么读**
+- 学习率是 LeRobot ACT 的默认值：AdamW，lr 恒定 1e-5，没有调度。
+- 左一的训练总损失是 L1 + 10 × KLD。训练 L1 用的是 CVAE 编码器看过真值动作后给出的 z；held-out 的 eval_loss 是 z = 0（推理模式）下的 L1。两者口径不同，不能直接相减。
+- KLD 在 15k 步左右降到 0，即后验坍缩：z 基本不再携带信息，策略实际上等于确定性的 chunk 回归。
+- 为了公平比较，`scripts/eval_checkpoints.py` 在 z = 0 下评估每个 checkpoint，分别算训练集（33 集未平移）和验证集的 L1：
+
+<p align="center"><img src="docs/figures/checkpoint_l1.png" width="480"></p>
+
+训练集 L1 从 0.127 一路降到 0.053，验证集一直在 0.265–0.274 之间不动。原因是"下一秒具体怎么擦"在每个人、每一集里都不一样：之字形、来回、绕圈都有，只看图像预测不出逐帧的路径，所以离线 L1 卡在一个下限上。但闭环里只要能把墨迹擦掉，走哪条路径都可以，所以下面的闭环擦除率才是任务指标。
+
+<p align="center"><img src="results/rollout/rollout_coverage.png" width="640"></p>
+
+**逐集情况**
+- **第 34–40、42 集**：ACT 和专家回放的擦除率在 3 个百分点以内。
+- **第 41 集**：这一集的专家回放自己也掉了板擦（只擦掉 49%），已从训练数据里剔除。人在这一集里的擦拭超出了机器人以这个白板摆位能稳定压住的范围，ACT 在这里同样失败。
+- **第 43 集**：评估给每集的步数是"专家步数 + 60"，这一集的专家只有 131 步，ACT 动作比专家慢，6.4 s 时只擦掉 51–55%。把时间放宽到 19 s 后擦掉 100%，视频是 `results/rollout/umi43_act_longer_budget.mp4`。所以这一集的问题是**慢**，不是**不会擦**。
+- **墨迹平移测试**：起点和手臂位置不变，只移动墨迹。+10 cm 时大多仍能找到墨迹；−10 cm 明显变差，有 3 集低于 60%。训练增强是起点和墨迹一起平移、且最多 ±8 cm，所以策略对"墨迹相对于手的位置"只学到了一部分。想让它更依赖视觉，下一步可以在增强里把起点和墨迹分开平移。
+
+**视频**（`results/`）
+- `replay/umi_ep09_cropped_umi_view.mp4`：裁切后的 UMI 原始数据（右腕鱼眼和两路触觉）
+- `replay/umi_ep09_expert_replay.mp4`：放慢后的专家在 Kinova 上回放；`_human_speed` 是不放慢的版本，用来对比
+- `rollout/umi34_act.mp4`、`umi38_act.mp4`：ACT 闭环，验证集，成功
+- `rollout/umi41_act.mp4`：失败案例（专家也失败的那一集）
+- `rollout/umi43_act.mp4`、`umi43_act_longer_budget.mp4`：时间不够 / 时间放宽
+- `rollout/umi{34,38,41}_act_ink±0.10.mp4`：只移动墨迹的测试
+
 
 ## 数据与代码来源
 
@@ -89,6 +128,9 @@ python scripts/plot_training.py outputs/train/act_wipe_sim/train.log --out docs/
 python scripts/rollout_policy.py --policy outputs/train/act_wipe_sim/checkpoints/last/pretrained_model \
     --ink-shifts 0.1,-0.1 --out results/rollout
 
+python scripts/eval_checkpoints.py outputs/train/act_wipe_sim --out docs/figures   # z=0 的逐 checkpoint L1
+python scripts/plot_dataset.py                                                     # 裁切 / 时长图
+
 pytest -q
 ```
 
@@ -104,7 +146,8 @@ wipe_act/
   sim/scene.py       场景：SDK URDF 臂 + Robotiq + FT300 + 底盘 + 白板 + 板擦
   sim/assets/        由 SDK URDF 生成的 MuJoCo 模型和 STL
 scripts/             crop_umi / view_cropped / place_board / replay_episode / make_sim_dataset /
-                     train_act.sh / plot_training / rollout_policy / plot_dataset / build_model
+                     train_act.sh / plot_training / eval_checkpoints / rollout_policy / plot_dataset /
+                     download_umi / build_model
 config/              board_pose.yaml（本仓库自己的白板摆位）、retarget.yaml、关节限位
 docs/figures/        数据、训练曲线、回放统计图
 results/             回放视频与 JSON
