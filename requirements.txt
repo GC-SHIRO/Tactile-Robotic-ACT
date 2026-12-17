@@ -7,7 +7,10 @@ imageio-ffmpeg
 opencv-python-headless
 matplotlib
 pandas
-av
+av==15.1.0
+torchcodec==0.17.0
+pyarrow
+datasets
 pytest
 # only for scripts/build_model.py (regenerating the MuJoCo model from the SDK URDF)
 xacro

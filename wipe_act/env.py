@@ -30,7 +30,7 @@ from .sim.scene import KNUCKLE, Handles, SceneConfig, build
 
 FPS = 30
 GRIP_SPEED = 1.5        # rad/s
-HOLD_KNUCKLE = 0.33     # fingers resting on the 50 mm eraser
+HOLD_KNUCKLE = 0.345    # fingers just inside the 50 mm eraser, so it is gripped from the first step
 TCP_OFFSET = 0.1815     # end_effector_link -> eraser centre, with the FT300 (sim_experiment)
 FT300 = 0.0375
 
@@ -78,10 +78,9 @@ class WipeEnv:
         self.h.set_eraser(self.d, eraser_from_tcp(self._tcp_pose()))
         self.grip = float(np.clip(robotiq_command(width, 0.01, 0.06), 0, 0.8))
         self.d.ctrl[:7] = q
-        self.d.ctrl[7] = HOLD_KNUCKLE
+        self.d.ctrl[7] = self.grip
         mujoco.mj_forward(self.m, self.d)
-        for i in range(int(0.4 / self.m.opt.timestep)):  # close on the eraser and settle
-            self.d.ctrl[7] = HOLD_KNUCKLE + (self.grip - HOLD_KNUCKLE) * min(1.0, i / 120)
+        for _ in range(int(0.3 / self.m.opt.timestep)):  # squeeze and settle
             mujoco.mj_step(self.m, self.d)
         self.t = 0
         self.stats = {"felt_contact": 0, "robot_board": 0, "robot_board_max_n": 0.0, "felt_force": []}
