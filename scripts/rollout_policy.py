@@ -75,6 +75,9 @@ def main() -> None:
     p.add_argument("--extra-steps", type=int, default=60, help="steps beyond the expert length")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--out", type=Path, default=ROOT / "results" / "rollout")
+    p.add_argument("--ink-shifts", default="",
+                   help="e.g. '0.1,-0.1': extra rollouts with only the ink moved along the board (m), "
+                        "start pose unchanged -> tests whether the policy follows what it sees")
     p.add_argument("--expert", action=argparse.BooleanOptionalAction, default=True,
                    help="also execute the expert of each episode as reference")
     args = p.parse_args()
@@ -103,6 +106,15 @@ def main() -> None:
                             name=f"umi{ep.index:02d}_act", video=video, label=f"ACT policy, held-out UMI ep{ep.index}",
                             width0=float(expert.width[0]))
         row["act"] = stats.as_dict()
+        for dy in [float(v) for v in args.ink_shifts.split(",") if v.strip()]:
+            agent.reset()
+            moved = expert.ink + [dy, 0.0]
+            vid = args.out / f"umi{ep.index:02d}_act_ink{dy:+.2f}.mp4" if ep.index in videos else None
+            st = run_episode(env, targets[0], moved, agent, len(actions) + args.extra_steps,
+                             name=f"umi{ep.index:02d}_act_ink{dy:+.2f}", video=vid,
+                             label=f"ACT, held-out ep{ep.index}, ink moved {dy * 100:+.0f} cm", width0=float(expert.width[0]))
+            row.setdefault("ink_shift", {})[f"{dy:+.2f}"] = st.as_dict()
+            print(f"        ink moved {dy * 100:+.0f} cm: ACT wiped {st.coverage:.2f}", flush=True)
         env.close()
         rows.append(row)
         e = row.get("expert", {})
@@ -120,6 +132,9 @@ def main() -> None:
         "expert_coverage_mean": float(np.mean([r["expert"]["coverage"] for r in rows])) if args.expert else None,
         "human_coverage_mean": float(np.mean([r["coverage_human"] for r in rows])),
     }
+    if rows and "ink_shift" in rows[0]:
+        summary["ink_shift_coverage_mean"] = {k: float(np.mean([r["ink_shift"][k]["coverage"] for r in rows]))
+                                              for k in rows[0]["ink_shift"]}
     (args.out / "rollout_results.json").write_text(json.dumps({"summary": summary, "episodes": rows}, indent=2))
     print(json.dumps(summary, indent=2))
     plot(rows, args.out / "rollout_coverage.png")
