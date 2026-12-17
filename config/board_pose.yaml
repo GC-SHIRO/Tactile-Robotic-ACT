@@ -1,0 +1,18 @@
+# T_base_board: whiteboard frame in the Kinova base_link frame.
+# +X into the board, +Y along the board (robot left), +Z up, origin on the
+# board face at eraser-tray height, middle of the area to wipe.
+# source: place_board.py: wiping-only search, distance 0.75 m along base +Y, origin z -0.30 m, reach 1.000, median p95 joint speed 3.57 rad/s
+translation:
+- 0.0
+- 0.75
+- -0.3
+rotation:
+- - 0.0
+  - -1.0
+  - 0.0
+- - 1.0
+  - 0.0
+  - 0.0
+- - 0.0
+  - 0.0
+  - 1.0

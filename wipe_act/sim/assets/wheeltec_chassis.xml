@@ -1,0 +1,61 @@
+<mujoco model="mec_4wd">
+  <compiler angle="radian" meshdir="meshes"/>
+
+  <asset>
+    <mesh name="base_link" content_type="model/stl" file="chassis/base_link.STL"/>
+    <mesh name="controller_link" content_type="model/stl" file="chassis/controller_link.STL"/>
+    <mesh name="camera_link" content_type="model/stl" file="chassis/camera_link.STL"/>
+    <mesh name="laser_link" content_type="model/stl" file="chassis/laser_link.STL"/>
+    <mesh name="lf_wheel_link" content_type="model/stl" file="chassis/lf_wheel_link.STL"/>
+    <mesh name="lb_wheel_link" content_type="model/stl" file="chassis/lb_wheel_link.STL"/>
+    <mesh name="rb_wheel_link" content_type="model/stl" file="chassis/rb_wheel_link.STL"/>
+    <mesh name="rf_wheel_link" content_type="model/stl" file="chassis/rf_wheel_link.STL"/>
+  </asset>
+
+  <worldbody>
+    <body name="base_link">
+      <inertial pos="-0.0385182 0.00140733 0.128157" quat="0.477674 0.513781 -0.484456 0.522647" mass="5.20922" diaginertia="0.156602 0.0825623 0.0805225"/>
+      <geom pos="2.04697e-16 1.19262e-17 -1.09635e-15" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.741176 0.901961 0.956863 1" density="0" mesh="base_link"/>
+      <geom pos="2.04697e-16 1.19262e-17 -1.09635e-15" quat="1 0 0 0" type="mesh" rgba="0.741176 0.901961 0.956863 1" mesh="base_link"/>
+      <body name="controller_link" pos="-0.03596 -0.036589 0.1798">
+        <inertial pos="0.0349782 0.0354907 -0.0933945" quat="-0.00691936 0.732993 0.00426824 0.680188" mass="13.7498" diaginertia="0.690796 0.463532 0.370867"/>
+        <geom pos="-2.5327e-16 -3.1225e-16 -3.55618e-17" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="0.741176 0.901961 0.956863 1" density="0" mesh="controller_link"/>
+        <geom pos="-2.5327e-16 -3.1225e-16 -3.55618e-17" quat="1 0 0 0" type="mesh" rgba="0.741176 0.901961 0.956863 1" mesh="controller_link"/>
+      </body>
+      <body name="camera_link" pos="0.26489 -0.001222 0.1659">
+        <inertial pos="-4.27513e-08 -3.48614e-07 1.07624e-07" quat="0.640522 0.641015 -0.298717 0.29933" mass="0.0559843" diaginertia="0.000132748 0.000129451 1.91147e-05"/>
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="camera_link"/>
+        <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="camera_link"/>
+      </body>
+      <body name="laser_link" pos="0.132556 -0.0013 0.2896">
+        <inertial pos="-0.000792227 1.33119e-06 -0.0296756" quat="-0.000269322 0.702101 0.000266384 0.712077" mass="0.118402" diaginertia="0.000208477 0.000135451 0.000132568"/>
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="laser_link"/>
+        <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="laser_link"/>
+      </body>
+      <body name="lf_wheel_link" pos="0.177018 0.293928 0.037983">
+        <inertial pos="-1.23007e-06 -0.00443251 -2.52509e-07" quat="0.525484 0.473113 0.472838 0.525789" mass="0.252933" diaginertia="0.000872204 0.000463156 0.000462595"/>
+        <joint name="lf_wheel_joint" axis="0 -1 0"/>
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="lf_wheel_link"/>
+        <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="lf_wheel_link"/>
+      </body>
+      <body name="lb_wheel_link" pos="-0.17498 0.29447 0.037983">
+        <inertial pos="-1.79549e-06 -0.00460589 -1.42325e-07" quat="0.525462 0.473203 0.473485 0.525148" mass="0.247565" diaginertia="0.000847922 0.000450762 0.000450204"/>
+        <joint name="lb_wheel_joint" axis="0 1 0"/>
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="lb_wheel_link"/>
+        <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="lb_wheel_link"/>
+      </body>
+      <body name="rb_wheel_link" pos="-0.17498 -0.29707 0.037983">
+        <inertial pos="-1.18601e-06 0.00450895 -2.45703e-07" quat="0.525481 0.473116 0.472841 0.525786" mass="0.252933" diaginertia="0.000872204 0.000463156 0.000462595"/>
+        <joint name="rb_wheel_joint" axis="0 1 0"/>
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="rb_wheel_link"/>
+        <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="rb_wheel_link"/>
+      </body>
+      <body name="rf_wheel_link" pos="0.17701 -0.29707 0.037983">
+        <inertial pos="1.85538e-06 0.00460582 -1.39995e-07" quat="0.473237 0.525432 0.525117 0.473519" mass="0.247567" diaginertia="0.000847922 0.000450763 0.000450204"/>
+        <joint name="rf_wheel_joint" axis="0 -1 0"/>
+        <geom quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" rgba="1 1 1 1" density="0" mesh="rf_wheel_link"/>
+        <geom quat="1 0 0 0" type="mesh" rgba="1 1 1 1" mesh="rf_wheel_link"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

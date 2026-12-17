@@ -1,0 +1,13 @@
+lerobot==0.7.1
+mujoco==4.1.0
+scipy
+pyyaml
+imageio
+imageio-ffmpeg
+opencv-python-headless
+matplotlib
+pandas
+av
+pytest
+# only for scripts/build_model.py (regenerating the MuJoCo model from the SDK URDF)
+xacro

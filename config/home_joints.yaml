@@ -1,0 +1,18 @@
+# 来自 /home/wheeltec/Downloads/NEW HOME.json，原单位是度，这里写成弧度。
+recorded: true
+joint_names:
+- joint_1
+- joint_2
+- joint_3
+- joint_4
+- joint_5
+- joint_6
+- joint_7
+positions:
+- 1.6266468096
+- 0.8080799735
+- -0.0591855594
+- -1.7147913164
+- -3.1001205775
+- 0.7092141128
+- -1.6318429032

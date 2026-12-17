@@ -1,0 +1,25 @@
+# UMI (XTac G1, right hand) -> Mobman Kinova Gen3 + Robotiq 2F-85 retargeting.
+#
+# tcp_offset: fingertip centre of the closed Robotiq along the end_effector_link
+#   +Z (m). Flange -> FT300-S -> coupling -> 2F-85 fingertip. The SDK teleop uses
+#   0.23 m (config/teleop.yaml); measure it on the robot and update.
+tcp_offset: 0.23
+# tcp_yaw: rotation about the tool axis that turns end_effector_link into the
+#   XTac TCP convention (+Y along finger opening, camera on -X).  -pi/2 assumes
+#   the D435i sits on end_effector_link +Y (config/handeye.yaml: y = +0.103 m),
+#   i.e. on the same side of the fingers as the UMI wrist camera. Verify with
+#   scripts/sim_check.py --video and on the robot.
+tcp_yaw: -1.5707963267948966
+# XTac master finger: hinge to fingertip (m), used for opening -> width.
+umi_finger_length: 0.1326
+# Robotiq target is this much narrower than the recorded width once the
+# recorded width drops below grip_close_below (m), to build grip force.
+grip_squeeze: 0.010
+grip_close_below: 0.06
+# Extra translation in the board frame applied to every retargeted UMI pose (m).
+board_offset: [0.0, 0.0, 0.0]
+# Before/after the task the operator holds the hand ~0.5 m in front of the
+# board; the fixed-base arm cannot do that with the tool facing the board.
+# Distances beyond approach_limit (m) are multiplied by approach_scale.
+approach_limit: 0.30
+approach_scale: 0.3
