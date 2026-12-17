@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Replay one cropped (wiping-only) UMI episode on the simulated Kinova and save a video.
 
-The expert actions are the retargeted UMI TCP targets (the same 10-D actions
-the sim dataset stores), executed open loop in WipeEnv.
+The expert actions are the retargeted, retimed UMI TCP targets (exactly the
+10-D actions the sim dataset stores), executed open loop in WipeEnv.
+--no-retime replays at the human speed instead, which the Gen3 cannot follow.
 
     python scripts/replay_episode.py --episode 9
+    python scripts/replay_episode.py --episode 9 --no-retime
 """
 
 from __future__ import annotations
@@ -34,6 +36,7 @@ def main() -> None:
     p.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     p.add_argument("--episode", type=int, default=9, help="source UMI episode index")
     p.add_argument("--out", type=Path, default=ROOT / "results" / "replay")
+    p.add_argument("--retime", action=argparse.BooleanOptionalAction, default=True)
     args = p.parse_args()
 
     cfg = RetargetConfig.load()
@@ -41,17 +44,23 @@ def main() -> None:
     ep = load_episodes(args.root, [args.episode])[0]
     seg = find_wipe_segment(ep.index, ep.state)
     expert = build_expert(ep.index, ep.state, seg, cfg)
+    if args.retime:
+        from kinova_umi.kinematics import ArmKinematics
+        from wipe_act.env import TCP_OFFSET
+        expert = expert.retimed(board, ArmKinematics(tcp_offset=TCP_OFFSET))
+    tag = "" if args.retime else "_human_speed"
     actions = expert.actions(board)
     targets = expert.targets(board)
     env = WipeEnv(EnvConfig(board))
-    video = args.out / f"umi_ep{args.episode:02d}_expert_replay.mp4"
+    video = args.out / f"umi_ep{args.episode:02d}_expert_replay{tag}.mp4"
     stats = run_episode(env, targets[0], expert.ink, lambda obs, t: actions[t], len(actions),
                         name=f"umi_ep{args.episode:02d}", coverage_human=human_coverage(expert), targets=targets,
-                        video=video, label=f"UMI ep{args.episode} expert replay", width0=float(expert.width[0]))
-    print(f"segment: frames {seg.start}-{seg.stop} of {seg.episode_length} ({seg.length} kept)")
+                        video=video, label=f"UMI ep{args.episode} expert replay" + ("" if args.retime else " (human speed)"), width0=float(expert.width[0]))
+    print(f"segment: frames {seg.start}-{seg.stop} of {seg.episode_length} ({seg.length} kept), "
+          f"retimed x{expert.time_scale:.2f} -> {len(actions)} steps")
     print(json.dumps(stats.as_dict(), indent=2))
-    (args.out / f"umi_ep{args.episode:02d}_expert_replay.json").write_text(json.dumps(
-        {"segment": seg.__dict__, "stats": stats.as_dict()}, indent=2, default=list))
+    (args.out / f"umi_ep{args.episode:02d}_expert_replay{tag}.json").write_text(json.dumps(
+        {"segment": seg.__dict__, "time_scale": expert.time_scale, "stats": stats.as_dict()}, indent=2, default=list))
     print(f"video: {video}")
 
 

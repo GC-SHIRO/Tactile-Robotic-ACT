@@ -1,0 +1,26 @@
+{
+  "segment": {
+    "episode": 9,
+    "start": 107,
+    "stop": 245,
+    "hold": [
+      80,
+      302
+    ],
+    "contact_frames": 124,
+    "episode_length": 368
+  },
+  "time_scale": 1.0,
+  "stats": {
+    "name": "umi_ep09",
+    "steps": 139,
+    "coverage": 0.9924812030075187,
+    "coverage_human": 1.0,
+    "eraser_kept": true,
+    "felt_contact_steps": 92,
+    "felt_force_median_n": 9.913719176671481,
+    "robot_board_steps": 30,
+    "robot_board_max_n": 122.6213495963298,
+    "tcp_err_p95_mm": 36.10632208855835
+  }
+}

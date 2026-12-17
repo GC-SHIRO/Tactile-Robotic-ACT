@@ -10,16 +10,17 @@
     "contact_frames": 124,
     "episode_length": 368
   },
+  "time_scale": 3.20863309352518,
   "stats": {
     "name": "umi_ep09",
-    "steps": 139,
-    "coverage": 0.9473684210526316,
+    "steps": 446,
+    "coverage": 1.0,
     "coverage_human": 1.0,
-    "eraser_kept": false,
-    "felt_contact_steps": 112,
-    "felt_force_median_n": 9.412129918084247,
-    "robot_board_steps": 30,
-    "robot_board_max_n": 160.75819572832333,
-    "tcp_err_p95_mm": 83.26900078389964
+    "eraser_kept": true,
+    "felt_contact_steps": 334,
+    "felt_force_median_n": 4.916480351169248,
+    "robot_board_steps": 0,
+    "robot_board_max_n": 0.0,
+    "tcp_err_p95_mm": 5.263816395848731
   }
 }
