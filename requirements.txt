@@ -1,4 +1,4 @@
-lerobot==0.7.1
+lerobot[training,dataset]==0.7.1
 mujoco==4.1.0
 scipy
 pyyaml
