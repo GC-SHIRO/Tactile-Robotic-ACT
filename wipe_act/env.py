@@ -212,6 +212,4 @@ class WipeEnv:
 
 
 def default_gl() -> None:
-    """Headless Linux needs EGL for offscreen rendering."""
-    if os.name == "posix" and not os.environ.get("DISPLAY") and os.uname().sysname == "Linux":
-        os.environ.setdefault("MUJOCO_GL", "egl")
+    """Kept for the scripts; the EGL default is set in wipe_act/__init__.py before mujoco loads."""
