@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-TRAIN = re.compile(r"step:(\S+) .*?loss:([\d.]+) grdn:([\d.]+) lr:([\d.e+-]+)")
+TRAIN = re.compile(r"step:(\S+) .*?loss:([\d.]+) grdn:([\d.]+) lr:([\d.e+-]+).*?l1_loss:([\d.]+) kld_loss:([\d.]+)")
 EVAL = re.compile(r"step (\d+): eval_loss=([\d.]+)")
 LOG_FREQ = re.compile(r"'log_freq': (\d+)")
 
@@ -28,8 +28,11 @@ def parse(path: Path) -> dict:
     loss = np.array([float(r[1]) for r in rows])
     grad = np.array([float(r[2]) for r in rows])
     lr = np.array([float(r[3]) for r in rows])
+    l1 = np.array([float(r[4]) for r in rows])
+    kld = np.array([float(r[5]) for r in rows])
     ev = np.array([(int(s), float(v)) for s, v in EVAL.findall(text)]).reshape(-1, 2)
-    return {"step": steps, "loss": loss, "grad_norm": grad, "lr": lr, "eval_step": ev[:, 0], "eval_loss": ev[:, 1]}
+    return {"step": steps, "loss": loss, "grad_norm": grad, "lr": lr, "l1": l1, "kld": kld,
+            "eval_step": ev[:, 0], "eval_loss": ev[:, 1]}
 
 
 def smooth(x: np.ndarray, k: int = 20) -> np.ndarray:
@@ -53,18 +56,29 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     blue, orange, grey = "#2563eb", "#ea580c", "#9ca3af"
 
-    fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
-    a = ax[0]
-    a.plot(d["step"], d["loss"], color=grey, lw=0.8, alpha=0.6, label="train (per log)")
+    fig, ax = plt.subplots(1, 4, figsize=(19, 4.2))
     k = 20
-    a.plot(d["step"][k - 1:], smooth(d["loss"], k), color=blue, lw=2, label=f"train ({k}-pt mean)")
-    if len(d["eval_step"]):
-        a.plot(d["eval_step"], d["eval_loss"], "o-", color=orange, lw=2, ms=4, label="held-out (UMI 34-43)")
+    a = ax[0]
+    a.plot(d["step"], d["loss"], color=grey, lw=0.8, alpha=0.6, label="train total (per log)")
+    a.plot(d["step"][k - 1:], smooth(d["loss"], k), color=blue, lw=2, label=f"train total ({k}-pt mean)")
     a.set_yscale("log")
     a.set_xlabel("step")
-    a.set_title("ACT loss (L1 + KL weight x KLD)")
+    a.set_title("train loss = L1 + 10 x KLD")
     a.legend(frameon=False)
     a.grid(alpha=0.25)
+
+    a = ax[1]
+    a.plot(d["step"][k - 1:], smooth(d["l1"], k), color=blue, lw=2, label="train L1 (z from CVAE encoder)")
+    a.plot(d["step"][k - 1:], smooth(d["kld"], k), color="#16a34a", lw=1.5, label="train KLD")
+    if len(d["eval_step"]):
+        a.plot(d["eval_step"], d["eval_loss"], "o-", color=orange, lw=2, ms=3,
+               label="held-out L1 (UMI 34-43, z = 0)")
+    a.set_yscale("log")
+    a.set_xlabel("step")
+    a.set_title("L1 on normalised action chunks")
+    a.legend(frameon=False, fontsize=8)
+    a.grid(alpha=0.25)
+    ax = [ax[0], ax[2], ax[3], ax[1]]
 
     ax[1].plot(d["step"], d["lr"], color=blue, lw=2)
     ax[1].set_xlabel("step")
@@ -86,6 +100,7 @@ def main() -> None:
     summary = {
         "steps": int(d["step"][-1]) if len(d["step"]) else 0,
         "final_train_loss_mean_last_20": float(d["loss"][-20:].mean()) if len(d["loss"]) else None,
+        "final_train_l1_mean_last_20": float(d["l1"][-20:].mean()) if len(d["l1"]) else None,
         "eval_loss": dict(zip(map(int, d["eval_step"]), map(float, d["eval_loss"]))),
         "best_eval": (int(d["eval_step"][d["eval_loss"].argmin()]), float(d["eval_loss"].min()))
         if len(d["eval_loss"]) else None,
